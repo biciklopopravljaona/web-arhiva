@@ -53,17 +53,29 @@ collections:
             widget: "list"
             fields:
               - {label: "Naslov fotke", name: "title", widget: "string"}
+              - {label: "Naslov fotke EN", name: "title_en", widget: "string", required: false}
               - {label: "Fotka", name: "image", widget: "image"}
               - {label: "Datum", name: "date", widget: "string", required: false, hint: "npr. 2026.01.15"}
               - label: "Folder"
                 name: "folder"
-                widget: "select"
-                options:
-                  - {label: "Terenske voznje 2026", value: "terenske_voznje_2026"}
-                  - {label: "Radiona kaos winter", value: "radiona_kaos"}
-                  - {label: "Donacije i projekti", value: "donacije"}
-                  - {label: "Nocna kriticna masa", value: "nocne_voznje"}
-                  - {label: "Novi naziv foldera", value: "novi_folder_slug"}
+                widget: "relation"
+                collection: "shared_content"
+                file: "galerija_folderi"
+                search_fields: ["folders.*.label"]
+                display_fields: ["folders.*.label"]
+                value_field: "folders.*.slug"
+
+      - name: "galerija_folderi"
+        label: "Galerija - folderi"
+        file: "hr/data/gallery_folders.json"
+        fields:
+          - name: "folders"
+            label: "Folderi"
+            widget: "list"
+            fields:
+              - {label: "Naziv (prikazuje se na stranici)", name: "label", widget: "string"}
+              - {label: "Naziv EN (English name)", name: "label_en", widget: "string", required: false}
+              - {label: "Slug (mala slova, bez razmaka, npr. zimski_servis)", name: "slug", widget: "string"}
                   
       - name: "strip"
         label: "Strip"
