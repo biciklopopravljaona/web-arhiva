@@ -116,7 +116,6 @@
             color: #888;
         }
 
-        .folder-link::before { content: "dir_"; color: var(--accent); opacity: 0.5; }
 
         .folder-link:hover { color: #fff; background: #151515; }
 
@@ -205,8 +204,7 @@
 
     <div class="image-stream" id="stream">
         <div class="stream-info">
-            <h2 id="current-dir">current_dir: /terenske_voznje_2026</h2>
-            <p>loading objects... image buffer ready.</p>
+            <h2 id="current-dir"></h2>
         </div>
 
        <div id="photo-content"></div>
@@ -222,7 +220,7 @@
 </div>
 
 <footer>
-    <p>Bicpop Bike Kitchen - Copyleft 2026 - No tracking. No cookies. Just grease.</p>
+    <p>Bicpop Bike Kitchen - Copyleft 2026</p>
 </footer>
 <script>
 let galleryPhotos = [];
@@ -238,7 +236,7 @@ function escapeHtml(str) {
 function renderFolders() {
     const list = document.getElementById('folder-list');
     list.innerHTML = folders.map(f =>
-        `<div class="folder-link${f.slug === currentFolder ? ' active' : ''}" data-folder="${escapeHtml(f.slug)}">/${escapeHtml(f.label)}</div>`
+        `<div class="folder-link${f.slug === currentFolder ? ' active' : ''}" data-folder="${escapeHtml(f.slug)}">${escapeHtml(f.label)}</div>`
     ).join('');
     list.querySelectorAll('.folder-link').forEach(el =>
         el.addEventListener('click', () => switchFolder(el.dataset.folder))
@@ -248,7 +246,7 @@ function renderFolders() {
 function switchFolder(slug) {
     currentFolder = slug;
     const f = folders.find(x => x.slug === slug);
-    document.getElementById('current-dir').textContent = 'current_dir: /' + (f ? f.label : slug);
+    document.getElementById('current-dir').textContent = (f ? f.label : slug);
     renderFolders();
     renderGallery();
 }
