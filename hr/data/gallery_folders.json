@@ -1,8 +1,14 @@
 {
   "folders": [
-    {"slug": "terenske_voznje_2026", "label": "terenske_voznje_2026", "label_en": "field_rides_2026"},
-    {"slug": "radiona_kaos", "label": "radiona_kaos_winter", "label_en": "workshop_chaos_winter"},
-    {"slug": "donacije", "label": "donacije_i_projekti", "label_en": "donations_and_projects"},
-    {"slug": "nocne_voznje", "label": "nocna_kritična_masa", "label_en": "night_critical_mass"}
+    {
+      "slug": "terenske voznje 2026",
+      "label": "terenske voznje 2026",
+      "label_en": "field rides 2026"
+    },
+    {
+      "label": "Folder novi 2",
+      "label_en": "Folder new 2",
+      "slug": "folder new 2"
+    }
   ]
 }
