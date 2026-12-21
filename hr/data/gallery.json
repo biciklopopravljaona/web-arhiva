@@ -4,6 +4,12 @@
       "title": "Fotka 1",
       "image": "/hr/images/uploads/screenshot-2026-12-21-at-22.06.23.png",
       "folder": "terenske_voznje_2026"
+    },
+    {
+      "title": "Neka fotka",
+      "title_en": "Some photo",
+      "image": "/hr/images/uploads/screenshot-2026-12-21-at-22.59.12.png",
+      "folder": "folder_new_2"
     }
   ]
 }
