@@ -1,14 +1,14 @@
 {
   "folders": [
     {
-      "slug": "terenske voznje 2026",
+      "slug": "terenske_voznje_2026",
       "label": "terenske voznje 2026",
       "label_en": "field rides 2026"
     },
     {
       "label": "Folder novi 2",
       "label_en": "Folder new 2",
-      "slug": "folder new 2"
+      "slug": "folder_new_2"
     }
   ]
 }
