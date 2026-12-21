@@ -185,10 +185,7 @@
 <div class="terminal-interface">
     <div class="directory-tree">
         <div class="dir-header">Galerija</div>
-        <div class="folder-link active" onclick="switchFolder('terenske_voznje_2026')">/terenske_voznje_2026</div>
-        <div class="folder-link" onclick="switchFolder('radiona_kaos')">/radiona_kaos_winter</div>
-        <div class="folder-link" onclick="switchFolder('donacije')">/donacije_i_projekti</div>
-        <div class="folder-link" onclick="switchFolder('nocne_voznje')">/nocna_kritična_masa</div>
+        <div id="folder-list"></div>
     </div>
 
     <div class="image-stream" id="stream">
@@ -207,22 +204,30 @@
 
 <script>
 let galleryPhotos = [];
-let currentFolder = 'terenske_voznje_2026';
+let folders = [];
+let currentFolder = null;
 
-const folderLabels = {
-    terenske_voznje_2026: '/terenske_voznje_2026',
-    radiona_kaos: '/radiona_kaos_winter',
-    donacije: '/donacije_i_projekti',
-    nocne_voznje: '/nocna_kritična_masa'
-};
+function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str || '';
+    return div.innerHTML;
+}
 
-function switchFolder(folder) {
-    currentFolder = folder;
-    document.getElementById('current-dir').textContent = 'current_dir: ' + folderLabels[folder];
+function renderFolders() {
+    const list = document.getElementById('folder-list');
+    list.innerHTML = folders.map(f =>
+        `<div class="folder-link${f.slug === currentFolder ? ' active' : ''}" data-folder="${escapeHtml(f.slug)}">/${escapeHtml(f.label_en || f.label)}</div>`
+    ).join('');
+    list.querySelectorAll('.folder-link').forEach(el =>
+        el.addEventListener('click', () => switchFolder(el.dataset.folder))
+    );
+}
 
-    document.querySelectorAll('.folder-link').forEach(link => link.classList.remove('active'));
-    document.querySelector(`.folder-link[onclick="switchFolder('${folder}')"]`)?.classList.add('active');
-
+function switchFolder(slug) {
+    currentFolder = slug;
+    const f = folders.find(x => x.slug === slug);
+    document.getElementById('current-dir').textContent = 'current_dir: /' + (f ? (f.label_en || f.label) : slug);
+    renderFolders();
     renderGallery();
 }
 
@@ -235,33 +240,30 @@ function renderGallery() {
         return;
     }
 
-    container.innerHTML = filtered.map((photo, i) => `
+    container.innerHTML = filtered.map((photo, i) => {
+        const title = photo.title_en || photo.title || '';
+        return `
         <div class="photo-block">
-            <img src="${photo.image}" alt="${escapeHtml(photo.title || '')}">
+            <img src="${photo.image}" alt="${escapeHtml(title)}">
             <div class="photo-meta">
                 <span>[FILE_${String(i + 1).padStart(3, '0')}]</span>
-                ${escapeHtml(photo.title || '')}${photo.date ? ' // ' + escapeHtml(photo.date) : ''}
+                ${escapeHtml(title)}${photo.date ? ' // ' + escapeHtml(photo.date) : ''}
             </div>
-        </div>
-    `).join('');
+        </div>`;
+    }).join('');
 }
 
-function escapeHtml(str) {
-    const div = document.createElement('div');
-    div.textContent = str || '';
-    return div.innerHTML;
-}
-
-fetch('/hr/data/gallery.json')
-    .then(res => res.json())
-    .then(data => {
-        galleryPhotos = data.photos || [];
-        renderGallery();
-    })
-    .catch(err => {
-        console.error("Bicpop gallery error:", err);
-        document.getElementById('photo-content').innerHTML = `<p>error loading gallery.</p>`;
-    });
+Promise.all([
+    fetch('/hr/data/gallery.json?t=' + Date.now()).then(r => r.json()),
+    fetch('/hr/data/gallery_folders.json?t=' + Date.now()).then(r => r.json())
+]).then(([g, f]) => {
+    galleryPhotos = g.photos || [];
+    folders = f.folders || [];
+    if (folders.length) switchFolder(folders[0].slug);
+}).catch(err => {
+    console.error("Bicpop gallery error:", err);
+    document.getElementById('photo-content').innerHTML = `<p>error loading gallery.</p>`;
+});
 </script>
 
 <script src="/script.js"></script>
