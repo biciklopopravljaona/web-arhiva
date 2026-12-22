@@ -84,7 +84,7 @@ h1, h2, h3, .tagline {
 h1 { font-size: 2.2rem; }
 h2 { font-size: 1.8rem; }
 h3 { font-size: 1.3rem; }
-.tagline { font-size: 20px; letter-spacing: 1px; }
+.tagline { font-size: 20px; letter-spacing: 0.5px; }
 
 nav#main-nav .btn,
 nav#main-nav .lang-current,
