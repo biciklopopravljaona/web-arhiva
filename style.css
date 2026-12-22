@@ -90,3 +90,18 @@ nav#main-nav .lang-current,
 nav#main-nav .lang-dropdown a {
   font-size: 15px;
 }
+
+nav#main-nav .lang-current,
+nav#main-nav .lang-dropdown a {
+  background: #ff8c00 !important;
+  color: #0a0a0a !important;
+  border-color: #ffb347 #b35f00 #b35f00 #ffb347 !important;
+}
+nav#main-nav .lang-current:hover,
+nav#main-nav .lang-dropdown a:hover {
+  background: #ffa033 !important;
+}
+nav#main-nav .lang-current:active {
+  border-color: #b35f00 #ffb347 #ffb347 #b35f00 !important;
+  background: #e07b00 !important;
+}
