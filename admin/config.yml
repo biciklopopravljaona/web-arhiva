@@ -92,6 +92,27 @@ collections:
             label: "Epizode"
             widget: "list"
             fields:
-              - {label: "Naslov Epizode", name: "title", widget: "string"}
-              - {label: "Datum", name: "date", widget: "string"}
-              - {label: "Strip Slika", name: "image", widget: "image"}
+              - {label: "Naslov epizode", name: "title", widget: "string"}
+              - {label: "Naslov epizode EN", name: "title_en", widget: "string", required: false}
+              - {label: "Datum", name: "date", widget: "string", required: false, hint: "npr. 2026.01.15"}
+              - {label: "Strip slika", name: "image", widget: "image"}
+              - label: "Folder"
+                name: "folder"
+                widget: "relation"
+                collection: "shared_content"
+                file: "strip_folderi"
+                search_fields: ["folders.*.label"]
+                display_fields: ["folders.*.label"]
+                value_field: "folders.*.label"
+                required: false
+
+      - name: "strip_folderi"
+        label: "Strip - folderi"
+        file: "hr/data/strip_folders.json"
+        fields:
+          - name: "folders"
+            label: "Folderi"
+            widget: "list"
+            fields:
+              - {label: "Naziv", name: "label", widget: "string"}
+              - {label: "Naziv EN (English name)", name: "label_en", widget: "string", required: false}
