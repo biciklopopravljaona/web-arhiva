@@ -116,3 +116,12 @@ h3::first-letter {
 .post-label {
   font-size: 1.1rem !important;
 }
+
+.gallery-grid img {
+  transition: outline-color .15s;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+.gallery-grid img:hover {
+  outline-color: var(--accent);
+}
