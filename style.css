@@ -79,12 +79,12 @@ nav#main-nav .lang-current:active {
 h1, h2, h3, .tagline {
   font-family: 'M PLUS 1m', monospace !important;
   font-weight: 300 !important;
-  letter-spacing: 0;
+  letter-spacing: -0.03em;
 }
 h1 { font-size: 2.2rem; }
 h2 { font-size: 1.8rem; }
 h3 { font-size: 1.3rem; }
-.tagline { font-size: 20px; letter-spacing: 0.5px; }
+.tagline { font-size: 20px; letter-spacing: 2px; }
 
 nav#main-nav .btn,
 nav#main-nav .lang-current,
