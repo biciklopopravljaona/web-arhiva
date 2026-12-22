@@ -106,3 +106,9 @@ nav#main-nav .lang-current:active {
   border-color: #b35f00 #ffb347 #ffb347 #b35f00 !important;
   background: #e07b00 !important;
 }
+h1::first-letter,
+h2::first-letter,
+h3::first-letter {
+  text-transform: uppercase;
+  font-size: 1.3em;
+}
