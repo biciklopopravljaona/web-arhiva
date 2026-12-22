@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap');
 .brand { display: inline-block; text-decoration: none; }
 .site-logo {
   height: 64px; width: auto; display: block;
@@ -62,17 +62,31 @@ nav#main-nav .lang-dropdown a {
   text-decoration: none;
 }
 
-/* hover */
 nav#main-nav .btn:hover,
 nav#main-nav .lang-current:hover,
 nav#main-nav .lang-dropdown a:hover {
   background: #353535 !important;
 }
 
-/* pressed + current page */
 nav#main-nav .btn:active,
 nav#main-nav .btn.active,
 nav#main-nav .lang-current:active {
   border-color: #0a0a0a #5a5a5a #5a5a5a #0a0a0a !important;
   background: #222 !important;
+}
+
+h1, h2, h3, .tagline {
+  font-family: 'Archivo Black', Helvetica, sans-serif !important;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+h1 { font-size: 2rem; }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.3rem; }
+.tagline { font-size: 20px; }
+
+nav#main-nav .btn,
+nav#main-nav .lang-current,
+nav#main-nav .lang-dropdown a {
+  font-size: 15px;
 }
