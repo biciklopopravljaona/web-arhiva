@@ -6,7 +6,9 @@
 }
 .tagline {
     flex: 1; text-align: center;
-    color: var(--accent); font-size: 18px; letter-spacing: 4px;
+    font-family: 'M PLUS 1m', monospace;
+    font-weight: 700;
+    color: var(--accent); font-size: 22px; letter-spacing: 2px;
     padding: 0 20px;
 }
 
