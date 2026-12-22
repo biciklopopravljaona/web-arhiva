@@ -41,8 +41,7 @@
         #novosti       { grid-column: 1; grid-row: 1; }
         #strip-link    { grid-column: 1; grid-row: 2; }
         #tour-link     { grid-column: 1; grid-row: 3; }
-        #lokacija      { grid-column: 2; grid-row: 1; }
-        #galerija-link { grid-column: 2; grid-row: 2 / span 2; align-self: start; }
+        .right-col     { grid-column: 2; grid-row: 1 / span 3; align-self: start; }
 
         h2 { border-bottom: var(--border); padding-bottom: 5px; color: var(--accent); margin-top: 0; font-weight: 700; transition: 0.2s; }
         img { max-width: 100%; height: auto; filter: grayscale(100%) contrast(120%); border: 1px solid #444; display: block; margin-bottom: 10px; }
@@ -85,6 +84,7 @@
         .older-header { display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #444; padding-top: 15px; margin-bottom: 15px; }
         .older-header h4 { margin: 0; color: #888; font-size: 0.9rem; }
         @media (max-width: 768px) {
+            .right-col { display: contents; }
             .container { display: flex; flex-direction: column; }
             .archive-grid { grid-template-columns: 1fr; }
         }
@@ -95,24 +95,27 @@
 <header id="nav-placeholder"></header>
 
 <div class="container">
-        <section id="novosti">
-        <h2>Novosti iz radione</h2>
-        <div class="post-label">najnovije</div>
+    <section id="novosti">
+        <h2>News from the workshop</h2>
+        <div class="post-label">latest</div>
         <div id="latest-post" class="latest-post"><h3>"loading..."</h3><p></p></div>
         <div class="older-header">
-            <h4>Stariji postovi</h4>
-            <div class="archive-nav"><a href="#" id="prev-btn" class="btn-sm">&lt;&lt; novije</a><a href="#" id="next-btn" class="btn-sm">starije &gt;&gt;</a></div>
+            <h4>Older posts</h4>
+            <div class="archive-nav"><a href="#" id="prev-btn" class="btn-sm">&lt;&lt; newer</a><a href="#" id="next-btn" class="btn-sm">older &gt;&gt;</a></div>
         </div>
         <div id="archive-container" class="archive-grid"></div>
     </section>
     <a href="comic.html" class="section-link" id="strip-link"><section id="strip"><h2>weekly comic</h2><div id="comic-container" class="comic-frame"><img src="https://m2zk.neocities.org/bicpopstrip.jpg"><div class="comic-caption">"weekly comic"</div></div></section></a>
     <a href="microtouring.html" class="section-link" id="tour-link"><section id="micro-touring"><h2>microtouring</h2><div id="tour-content"><p>...</p><div class="tour-images"><img src="https://m2zk.neocities.org/zine/sljeme.jpg"><img src="https://m2zk.neocities.org/zine/samobor.jpg"></div></div></section></a>
-    <section id="lokacija"><h2>location</h2><p>gunduliceva 1<br>courtyard<br>10000 zagreb</p><p>tuesday: 18:00 - 20:00</p></section>
-    <a href="gallery.html" class="section-link" id="galerija-link"><section id="galerija"><h2>gallery</h2><div id="gallery-container" class="gallery-grid">
-    <img src="https://m2zk.neocities.org/image3.jpg" alt="">
-    <img src="https://m2zk.neocities.org/image4.jpg" alt="">
-    <img src="https://m2zk.neocities.org/zine/sljeme.jpg" alt="">
-    <img src="https://m2zk.neocities.org/zine/samobor.jpg" alt="">
+    <div class="right-col">
+        <section id="lokacija"><h2>location</h2><p>gunduliceva 1<br>courtyard<br>10000 zagreb</p><p>tuesday: 18:00 - 20:00</p></section>
+        <a href="gallery.html" class="section-link" id="galerija-link"><section id="galerija"><h2>gallery</h2><div id="gallery-container" class="gallery-grid">
+            <img src="https://m2zk.neocities.org/image3.jpg" alt="">
+            <img src="https://m2zk.neocities.org/image4.jpg" alt="">
+            <img src="https://m2zk.neocities.org/zine/sljeme.jpg" alt="">
+            <img src="https://m2zk.neocities.org/zine/samobor.jpg" alt="">
+        </div></section></a>
+    </div>
 </div>
 
 <footer><p>Bicpop Bike Kitchen - Copyleft 2026</p></footer>
@@ -120,18 +123,18 @@
 <script>
     let allPosts = []; let archiveStart = 1; const itemsToShow = 2;
     function renderBlog() {
-    if (allPosts.length === 0) return;
-    const latest = allPosts[0];
-    document.getElementById('latest-post').innerHTML = `<h3>${latest.title}</h3><p><em>${latest.date}</em></p><p>${latest.content}</p>`;
-    const archiveItems = allPosts.slice(archiveStart, archiveStart + itemsToShow);
-    document.getElementById('archive-container').innerHTML = archiveItems.map(post => `<div class="archive-item"><strong>${post.title}</strong><span><em>${post.date}</em></span><p>${post.content.substring(0, 100)}...</p></div>`).join('');
-    const prevBtn = document.getElementById('prev-btn');
-    const nextBtn = document.getElementById('next-btn');
-    if (prevBtn) prevBtn.style.opacity = archiveStart <= 1 ? '0.3' : '1';
-    if (nextBtn) nextBtn.style.opacity = (archiveStart + itemsToShow >= allPosts.length) ? '0.3' : '1';
-}
-    document.getElementById('prev-btn').addEventListener('click', e => { e.preventDefault(); if (archiveStart + itemsToShow < allPosts.length) { archiveStart += itemsToShow; renderBlog(); } });
-    document.getElementById('next-btn').addEventListener('click', e => { e.preventDefault(); if (archiveStart > 1) { archiveStart -= itemsToShow; renderBlog(); } });
+        if (allPosts.length === 0) return;
+        const latest = allPosts[0];
+        document.getElementById('latest-post').innerHTML = `<h3>${latest.title}</h3><p><em>${latest.date}</em></p><p>${latest.content}</p>`;
+        const archiveItems = allPosts.slice(archiveStart, archiveStart + itemsToShow);
+        document.getElementById('archive-container').innerHTML = archiveItems.map(post => `<div class="archive-item"><strong>${post.title}</strong><span><em>${post.date}</em></span><p>${post.content.substring(0, 100)}...</p></div>`).join('');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        if (prevBtn) prevBtn.style.opacity = archiveStart <= 1 ? '0.3' : '1';
+        if (nextBtn) nextBtn.style.opacity = (archiveStart + itemsToShow >= allPosts.length) ? '0.3' : '1';
+    }
+    document.getElementById('prev-btn').addEventListener('click', e => { e.preventDefault(); if (archiveStart > 1) { archiveStart -= itemsToShow; renderBlog(); } });
+    document.getElementById('next-btn').addEventListener('click', e => { e.preventDefault(); if (archiveStart + itemsToShow < allPosts.length) { archiveStart += itemsToShow; renderBlog(); } });
     fetch('/en/data/blog_en.json?t=' + Date.now())
         .then(res => res.json())
         .then(data => {
