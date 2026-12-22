@@ -40,10 +40,17 @@ collections:
             label: "Ture"
             widget: "list"
             fields:
-              - {label: "Naslov Ture", name: "title", widget: "string"}
+              - {label: "Naslov ture", name: "title", widget: "string"}
+              - {label: "Naslov ture EN", name: "title_en", widget: "string", required: false}
+              - {label: "Datum", name: "date", widget: "string", hint: "npr. 2026.02.10"}
               - {label: "Opis", name: "text", widget: "text"}
-              - {label: "Glavna Slika", name: "image", widget: "image"}
-
+              - {label: "Opis EN", name: "text_en", widget: "text", required: false}
+              - {label: "GPX ruta", name: "gpx", widget: "file", required: false}
+              - label: "Fotke"
+                name: "photos"
+                widget: "list"
+                required: false
+                field: {label: "Fotka", name: "image", widget: "image"}
       - name: "galerija"
         label: "Galerija"
         file: "hr/data/gallery.json"
