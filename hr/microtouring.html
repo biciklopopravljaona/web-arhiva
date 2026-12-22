@@ -137,7 +137,7 @@
         .gps-overlay {
             position: absolute;
             top: 10px;
-            left: 10px;
+            right: 10px;
             background: rgba(0,0,0,0.8);
             padding: 5px 10px;
             font-size: 0.7rem;
@@ -338,12 +338,12 @@ function showTour(i) {
     const t = tours[i];
     const photos = (t.photos || []).map(p => typeof p === 'string' ? p : p && p.image).filter(Boolean);
     document.getElementById('tour-content').innerHTML = `
-        ${t.gpx ? `<div class="map-box"><div class="gps-overlay" id="gps-info">loading route...</div><div id="tour-map"></div></div>` : ''}
-                ${t.gpx ? `<div class="elev-box" id="elev-box" style="display:none"><svg id="elev-svg" viewBox="0 0 800 120" preserveAspectRatio="none"></svg><div class="elev-readout" id="elev-readout"></div></div>` : ''}
-                <div class="tour-report">
+        <div class="tour-report">
             <h2>${escapeHtml(t.title || '')}</h2>
             ${(t.text || '').split(/\n+/).filter(Boolean).map(p => `<p>${escapeHtml(p)}</p>`).join('')}
         </div>
+        ${t.gpx ? `<div class="map-box"><div class="gps-overlay" id="gps-info">loading route...</div><div id="tour-map"></div></div>` : ''}
+        ${t.gpx ? `<div class="elev-box" id="elev-box" style="display:none"><svg id="elev-svg" viewBox="0 0 800 120" preserveAspectRatio="none"></svg><div class="elev-readout" id="elev-readout"></div></div>` : ''}
         ${photos.length ? `<h3>fotke:</h3><div class="photo-strip">${photos.map(src => `<img src="${escapeHtml(src)}" alt="" loading="lazy">`).join('')}</div>` : ''}
     `;
     if (map) { map.remove(); map = null; }
