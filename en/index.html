@@ -39,11 +39,10 @@
 
         .container { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
         #novosti       { grid-column: 1; grid-row: 1; }
-        #arhiva        { grid-column: 1; grid-row: 2; }
-        #strip-link    { grid-column: 1; grid-row: 3; }
-        #tour-link     { grid-column: 1; grid-row: 4; }
+        #strip-link    { grid-column: 1; grid-row: 2; }
+        #tour-link     { grid-column: 1; grid-row: 3; }
         #lokacija      { grid-column: 2; grid-row: 1; }
-        #galerija-link { grid-column: 2; grid-row: 2 / span 3; align-self: start; }
+        #galerija-link { grid-column: 2; grid-row: 2 / span 2; align-self: start; }
 
         h2 { border-bottom: var(--border); padding-bottom: 5px; color: var(--accent); margin-top: 0; font-weight: 700; transition: 0.2s; }
         img { max-width: 100%; height: auto; filter: grayscale(100%) contrast(120%); border: 1px solid #444; display: block; margin-bottom: 10px; }
@@ -81,7 +80,10 @@
             color: #000;
         }
         footer { text-align: center; font-size: 0.8rem; margin-top: 40px; padding: 20px; border-top: var(--border); opacity: 0.6; }
-
+        .post-label { font-size: 0.7rem; color: var(--accent); margin-bottom: 6px; }
+        .latest-post { border-left: 4px solid var(--accent); padding-left: 15px; margin-bottom: 25px; }
+        .older-header { display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #444; padding-top: 15px; margin-bottom: 15px; }
+        .older-header h4 { margin: 0; color: #888; font-size: 0.9rem; }
         @media (max-width: 768px) {
             .container { display: flex; flex-direction: column; }
             .archive-grid { grid-template-columns: 1fr; }
@@ -93,8 +95,16 @@
 <header id="nav-placeholder"></header>
 
 <div class="container">
-    <section id="novosti"><h2>news from the workshop</h2><div id="latest-post"><h3>"loading..."</h3><p></p></div></section>
-    <section id="arhiva"><h2>older posts</h2><div id="archive-container" class="archive-grid"></div><div class="archive-nav"><a href="#" id="prev-btn" class="btn-sm">&lt;&lt; newer</a><a href="#" id="next-btn" class="btn-sm">older &gt;&gt;</a></div></section>
+        <section id="novosti">
+        <h2>Novosti iz radione</h2>
+        <div class="post-label">najnovije</div>
+        <div id="latest-post" class="latest-post"><h3>"loading..."</h3><p></p></div>
+        <div class="older-header">
+            <h4>Stariji postovi</h4>
+            <div class="archive-nav"><a href="#" id="prev-btn" class="btn-sm">&lt;&lt; novije</a><a href="#" id="next-btn" class="btn-sm">starije &gt;&gt;</a></div>
+        </div>
+        <div id="archive-container" class="archive-grid"></div>
+    </section>
     <a href="comic.html" class="section-link" id="strip-link"><section id="strip"><h2>weekly comic</h2><div id="comic-container" class="comic-frame"><img src="https://m2zk.neocities.org/bicpopstrip.jpg"><div class="comic-caption">"weekly comic"</div></div></section></a>
     <a href="microtouring.html" class="section-link" id="tour-link"><section id="micro-touring"><h2>microtouring</h2><div id="tour-content"><p>...</p><div class="tour-images"><img src="https://m2zk.neocities.org/zine/sljeme.jpg"><img src="https://m2zk.neocities.org/zine/samobor.jpg"></div></div></section></a>
     <section id="lokacija"><h2>location</h2><p>gunduliceva 1<br>courtyard<br>10000 zagreb</p><p>tuesday: 18:00 - 20:00</p></section>
