@@ -12,9 +12,15 @@
   ],
   "entries": [
     {
-      "title": "1 mikrotura",
-      "text": "dfsa dsaf dasf dasf dasf ds ",
-      "image": "/hr/images/uploads/screenshot-2026-12-21-at-22.59.12.png"
+      "photos": [
+        "/hr/images/uploads/screenshot-2026-12-21-at-22.59.12.png"
+      ],
+      "title": "Nova tura",
+      "title_en": "New tour",
+      "date": "08.08.2026.",
+      "text": "jgjAJNEJBABAJNBJNYJNHJBIHBERJH",
+      "text_en": "HGEJBGHJLBHABHBVHJBVH<HUGBAIEB",
+      "gpx": "/hr/images/uploads/fells_loop.gpx"
     }
   ]
 }
