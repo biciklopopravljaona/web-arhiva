@@ -33,7 +33,8 @@ document.addEventListener('click', () => {
 });
 
 function highlightActiveLink() {
-    const filename = window.location.pathname.split('/').pop() || 'index.html';
+    let filename = window.location.pathname.split('/').pop() || 'index.html';
+    if (!filename.includes('.')) filename += '.html';
     document.querySelectorAll('.btn').forEach(link => {
         const href = link.getAttribute('href') || '';
         if (href.endsWith(filename)) {
@@ -46,7 +47,8 @@ function setupLanguageSwitcher(isEnglish) {
     const langSwitchLink = document.getElementById('lang-switch-link');
     if (!langSwitchLink) return;
 
-    const currentFilename = window.location.pathname.split('/').pop() || 'index.html';
+    let currentFilename = window.location.pathname.split('/').pop() || 'index.html';
+    if (!currentFilename.includes('.')) currentFilename += '.html';
 
     const enToHr = {
         'comic.html': 'strip.html',
