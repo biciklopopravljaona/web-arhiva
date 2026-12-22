@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -179,7 +179,12 @@
             .tour-interface { grid-template-columns: 1fr; }
             .route-list { height: 200px; border-right: none; border-bottom: var(--border); }
         }
+        #tour-map { width: 100%; height: 100%; }
+        .map-box { height: 400px; z-index: 0; }
+        .gps-overlay { z-index: 1000; }
+        
     </style>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -188,48 +193,131 @@
 
 <div class="tour-interface">
     <div class="route-list">
-        <div class="list-title">MICRO-TOURING:/RUTE/</div>
-        <div class="route-item active">
-            <span class="route-date">2026.02.10</span>
-            samoborsko_gorje_loop
-        </div>
-        <div class="route-item">
-            <span class="route-date">2026.01.22</span>
-            zelena_magistrala_night
-        </div>
-        <div class="route-item">
-            <span class="route-date">2025.12.05</span>
-            savski_nasip_expedition
-        </div>
+        <div class="list-title">micro-touring</div>
+        <div id="route-items"></div>
     </div>
 
-    <div class="tour-content">
-        <div class="map-box">
-            <div class="gps-overlay">GPS_TRACK_ACTIVE // DIST: 42.5KM // ELEV: 800M</div>
-            <div class="map-placeholder">
-                [ embedded google/strava/komoot mapa ]<br>
-                <span style="font-size: 0.7rem;">&lt;iframe src="..."&gt;&lt;/iframe&gt;</span>
-            </div>
-        </div>
-
-        <div class="tour-report">
-            <h2>izvještaj: samoborski_krug</h2>
-            <p>krenuli smo rano, dok je magla još bila niska. cilj je bio izbjeći asfalt što je više moguće. ruta nas je vodila preko skrivenih putova iza dvorca, uz par ozbiljnih uspona gdje smo gurali bicikle kroz blato.</p>
-            <p><strong>oprema:</strong> čelični rando bicikli, 38mm gume (minimum), puno kave u termosicama.</p>
-        </div>
-
-        <h3>field_captures:</h3>
-        <div class="photo-strip">
-            <img src="https://m2zk.neocities.org/zine/sljeme.jpg" alt="Tour 1">
-            <img src="https://m2zk.neocities.org/zine/samobor.jpg" alt="Tour 2">
-            
-        </div>
+    <div class="tour-content" id="tour-content">
+        <p>loading...</p>
     </div>
 </div>
 
 <footer>
     <p>Bicpop Bike Kitchen - Copyleft 2026</p>
 </footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+let tours = [];
+let currentTour = 0;
+let map = null;
+
+function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str || '';
+    return div.innerHTML;
+}
+
+function haversine(a, b) {
+    const R = 6371;
+    const toRad = x => x * Math.PI / 180;
+    const dLat = toRad(b[0] - a[0]);
+    const dLon = toRad(b[1] - a[1]);
+    const h = Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+function parseGpx(text) {
+    const xml = new DOMParser().parseFromString(text, 'application/xml');
+    let pts = Array.from(xml.getElementsByTagName('trkpt'));
+    if (pts.length === 0) pts = Array.from(xml.getElementsByTagName('rtept'));
+    const coords = [];
+    let dist = 0, gain = 0, lastEle = null;
+    pts.forEach(pt => {
+        const lat = parseFloat(pt.getAttribute('lat'));
+        const lon = parseFloat(pt.getAttribute('lon'));
+        if (isNaN(lat) || isNaN(lon)) return;
+        if (coords.length) dist += haversine(coords[coords.length - 1], [lat, lon]);
+        coords.push([lat, lon]);
+        const eleNode = pt.getElementsByTagName('ele')[0];
+        const ele = eleNode ? parseFloat(eleNode.textContent) : NaN;
+        if (!isNaN(ele)) {
+            if (lastEle === null) lastEle = ele;
+            else if (Math.abs(ele - lastEle) >= 3) {
+                if (ele > lastEle) gain += ele - lastEle;
+                lastEle = ele;
+            }
+        }
+    });
+    return { coords, dist, gain };
+}
+
+function renderList() {
+    const list = document.getElementById('route-items');
+    list.innerHTML = tours.map((t, i) => `
+        <div class="route-item${i === currentTour ? ' active' : ''}" data-i="${i}">
+            ${t.date ? `<span class="route-date">${escapeHtml(t.date)}</span>` : ''}
+            ${escapeHtml(t.title || '')}
+        </div>`).join('');
+    list.querySelectorAll('.route-item').forEach(el =>
+        el.addEventListener('click', () => showTour(Number(el.dataset.i)))
+    );
+}
+
+async function loadMap(url) {
+    const info = document.getElementById('gps-info');
+    try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('gpx not found');
+        const { coords, dist, gain } = parseGpx(await res.text());
+        if (coords.length < 2) throw new Error('no track points');
+        map = L.map('tour-map');
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(map);
+        const line = L.polyline(coords, { color: '#00ff41', weight: 4 }).addTo(map);
+        map.fitBounds(line.getBounds(), { padding: [20, 20] });
+        info.textContent = 'dist: ' + dist.toFixed(1) + 'km' +
+            (gain > 0 ? ' // elev: +' + Math.round(gain) + 'm' : '');
+    } catch (err) {
+        console.error('Bicpop map error:', err);
+        info.textContent = 'map unavailable';
+    }
+}
+
+function showTour(i) {
+    currentTour = i;
+    renderList();
+    const t = tours[i];
+    const photos = (t.photos || []).map(p => typeof p === 'string' ? p : p && p.image).filter(Boolean);
+    document.getElementById('tour-content').innerHTML = `
+        ${t.gpx ? `<div class="map-box"><div class="gps-overlay" id="gps-info">loading route...</div><div id="tour-map"></div></div>` : ''}
+        <div class="tour-report">
+            <h2>${escapeHtml(t.title || '')}</h2>
+            ${(t.text || '').split(/\n+/).filter(Boolean).map(p => `<p>${escapeHtml(p)}</p>`).join('')}
+        </div>
+        ${photos.length ? `<h3>fotke:</h3><div class="photo-strip">${photos.map(src => `<img src="${escapeHtml(src)}" alt="" loading="lazy">`).join('')}</div>` : ''}
+    `;
+    if (map) { map.remove(); map = null; }
+    if (t.gpx) loadMap(t.gpx);
+}
+
+fetch('/hr/data/tours.json?t=' + Date.now())
+    .then(r => r.json())
+    .then(data => {
+        tours = (data.entries || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        if (tours.length === 0) {
+            document.getElementById('tour-content').innerHTML = '<p>nema tura jos.</p>';
+            return;
+        }
+        showTour(0);
+    })
+    .catch(err => {
+        console.error('Bicpop tours error:', err);
+        document.getElementById('tour-content').innerHTML = '<p>greska pri ucitavanju tura.</p>';
+    });
+</script>
 <script src="/script.js"></script>
 
 </body>
