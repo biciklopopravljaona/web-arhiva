@@ -232,7 +232,7 @@ function escapeHtml(str) {
 }
 
 function renderFolders() {
-    folderItems = [{ key: null, name: 'sve' }].concat(folders.map(f => ({ key: f.label, name: f.label })));
+        folderItems = folders.map(f => ({ key: f.label, name: f.label }));
     const list = document.getElementById('folder-list');
     list.innerHTML = folderItems.map((it, i) =>
         `<div class="folder-link${it.key === currentFolder ? ' active' : ''}" data-i="${i}">${escapeHtml(it.name)}</div>`
@@ -252,7 +252,7 @@ function switchFolder(key) {
 
 function renderEpisodes() {
     const container = document.getElementById('photo-content');
-    visible = episodes.filter(e => currentFolder === null || e.folder === currentFolder);
+    visible = episodes.filter(e => e.folder === currentFolder);
     if (visible.length === 0) {
         container.innerHTML = '<p>nema epizoda jos.</p>';
         return;
@@ -296,7 +296,8 @@ Promise.all([
 ]).then(([s, f]) => {
     episodes = (s.episodes || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
     folders = f.folders || [];
-    switchFolder(null);
+        if (folders.length) switchFolder(folders[0].label);
+    else document.getElementById('photo-content').innerHTML = '<p>nema epizoda jos.</p>';
 }).catch(err => {
     console.error('Bicpop strip error:', err);
     document.getElementById('photo-content').innerHTML = '<p>greska pri ucitavanju.</p>';
