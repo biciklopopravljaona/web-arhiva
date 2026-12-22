@@ -1,5 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Courier+Prime&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=M+PLUS+1m:wght@400;700&display=swap');
 .brand { display: inline-block; text-decoration: none; }
 .site-logo {
   height: 64px; width: auto; display: block;
@@ -76,16 +75,16 @@ nav#main-nav .lang-current:active {
   background: #222 !important;
 }
 
-/* tight grotesque titles */
+/* titles */
 h1, h2, h3, .tagline {
-  font-family: 'Inter Tight', 'Helvetica Neue', Helvetica, sans-serif !important;
-  font-weight: 400 !important;
-  letter-spacing: -0.04em;
+  font-family: 'M PLUS 1m', monospace !important;
+  font-weight: 700 !important;
+  letter-spacing: 0;
 }
 h1 { font-size: 2.2rem; }
 h2 { font-size: 1.8rem; }
 h3 { font-size: 1.3rem; }
-.tagline { font-size: 20px; letter-spacing: -0.02em; }
+.tagline { font-size: 20px; letter-spacing: 2px; }
 
 nav#main-nav .btn,
 nav#main-nav .lang-current,
@@ -125,12 +124,4 @@ h3::first-letter {
 }
 .gallery-grid img:hover {
   outline-color: var(--accent);
-}
-
-body, p, div, span, a, li, address, input, textarea, select, button,
-nav#main-nav .btn,
-nav#main-nav .lang-current,
-nav#main-nav .lang-dropdown a,
-.hamburger {
-  font-family: 'Courier New', Courier, monospace !important;
 }
