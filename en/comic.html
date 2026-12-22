@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="hr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GALERIJA | BICIKLOPOPRAVLJAONA</title>
+    <title>COMIC | BICIKLOPOPRAVLJAONA</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=M+PLUS+1m:wght@400;700&display=swap');
 
@@ -108,7 +108,6 @@
             color: #888;
         }
 
-        .folder-link::before { content: "dir_"; color: var(--accent); opacity: 0.5; }
 
         .folder-link:hover { color: #fff; background: #151515; }
 
@@ -171,6 +170,21 @@
             .terminal-interface { grid-template-columns: 1fr; height: auto; }
             .directory-tree { height: 200px; border-right: none; border-bottom: var(--border); }
         }
+                .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; }
+        .thumb { cursor: zoom-in; border: 1px solid #444; background: #111; }
+        .thumb:hover { border-color: var(--accent); }
+        .thumb img { width: 100%; height: 200px; object-fit: contain; background: #111; display: block; }
+        .thumb .photo-meta { border: none; border-top: 1px solid #444; font-size: 0.7rem; }
+
+        .lightbox { display: none; position: fixed; inset: 0; background: #000; z-index: 99999; align-items: center; justify-content: center; flex-direction: column; }
+        .lightbox.open { display: flex; }
+        .lightbox img { max-width: 90vw; max-height: 80vh; border: 1px solid #444; }
+        .lightbox-caption { margin-top: 12px; color: #aaa; font-size: 0.85rem; }
+        .lb-btn { position: absolute; background: none; border: var(--border); color: var(--accent); font-family: inherit; font-size: 1.6rem; padding: 8px 16px; cursor: pointer; }
+        .lb-btn:hover { background: var(--accent); color: #000; }
+        .lb-prev { left: 20px; top: 50%; }
+        .lb-next { right: 20px; top: 50%; }
+        .lb-close { top: 20px; right: 20px; }
     </style>
     <link rel="stylesheet" href="/style.css">
 </head>
@@ -178,39 +192,117 @@
 
 <header id="nav-placeholder"></header>
 
-</header>
-
 <div class="terminal-interface">
     <div class="directory-tree">
-        <div class="dir-header">root@bicpop:/media/archive$</div>
-        <div class="folder-link active" onclick="switchFolder('sve_fotke')">/sve_fotografije</div>
-        <div class="folder-link" onclick="switchFolder('radiona')">/radiona_kaos</div>
-        <div class="folder-link" onclick="switchFolder('terenska')">/terenska_sluzba</div>
+        <div class="dir-header">comic</div>
+        <div id="folder-list"></div>
     </div>
 
     <div class="image-stream" id="stream">
         <div class="stream-info">
-            <h2 id="current-dir">current_dir: /sve_fotografije</h2>
-            <p>loading objects... image buffer ready.</p>
+            <h2 id="current-dir"></h2>
         </div>
-
-        <div id="photo-content">
-            <div class="photo-block">
-                <img src="https://m2zk.neocities.org/image3.jpg" alt="Photo 1">
-                <div class="photo-meta"><span>[FILE_001]</span> radiona_detalj.jpg // 2026.02.01</div>
-            </div>
-            <div class="photo-block">
-                <img src="https://m2zk.neocities.org/image4.jpg" alt="Photo 2">
-                <div class="photo-meta"><span>[FILE_002]</span> dvoriste.jpg // 2026.01.28</div>
-            </div>
-        </div>
+        <div id="photo-content"></div>
     </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+    <button class="lb-btn lb-close" id="lb-close">×</button>
+    <button class="lb-btn lb-prev" id="lb-prev">‹</button>
+    <img id="lb-img" src="" alt="">
+    <div class="lightbox-caption" id="lb-caption"></div>
+    <button class="lb-btn lb-next" id="lb-next">›</button>
 </div>
 
 <footer>
     <p>Bicpop Bike Kitchen - Copyleft 2026</p>
 </footer>
+<script>
+let episodes = [];
+let folders = [];
+let folderItems = [];
+let currentFolder = null;
+let visible = [];
+let lbIndex = 0;
 
+function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str || '';
+    return div.innerHTML;
+}
+
+function renderFolders() {
+        folderItems = folders.map(f => ({ key: f.label, name: f.label_en || f.label }));
+    const list = document.getElementById('folder-list');
+    list.innerHTML = folderItems.map((it, i) =>
+        `<div class="folder-link${it.key === currentFolder ? ' active' : ''}" data-i="${i}">${escapeHtml(it.name)}</div>`
+    ).join('');
+    list.querySelectorAll('.folder-link').forEach(el =>
+        el.addEventListener('click', () => switchFolder(folderItems[Number(el.dataset.i)].key))
+    );
+}
+
+function switchFolder(key) {
+    currentFolder = key;
+    renderFolders();
+    const it = folderItems.find(x => x.key === key);
+    document.getElementById('current-dir').textContent = it ? it.name : '';
+    renderEpisodes();
+}
+
+function renderEpisodes() {
+    const container = document.getElementById('photo-content');
+    visible = episodes.filter(e => e.folder === currentFolder);
+    if (visible.length === 0) {
+        container.innerHTML = '<p>no episodes yet.</p>';
+        return;
+    }
+    container.innerHTML = '<div class="photo-grid">' + visible.map((ep, i) => `
+        <div class="thumb" data-index="${i}">
+                        <img src="${escapeHtml(ep.image)}" alt="${escapeHtml(ep.title_en || ep.title || '')}" loading="lazy">
+            <div class="photo-meta">${escapeHtml(ep.title_en || ep.title || '')}${ep.date ? ' // ' + escapeHtml(ep.date) : ''}</div>
+        </div>`).join('') + '</div>';
+    container.querySelectorAll('.thumb').forEach(el =>
+        el.addEventListener('click', () => openLightbox(Number(el.dataset.index)))
+    );
+}
+
+function showLightbox() {
+    const ep = visible[lbIndex];
+    document.getElementById('lb-img').src = ep.image;
+    document.getElementById('lb-img').alt = ep.title_en || ep.title || '';
+    document.getElementById('lb-caption').textContent =
+        (ep.title_en || ep.title || '') + (ep.date ? ' // ' + ep.date : '') +
+        '  (' + (lbIndex + 1) + '/' + visible.length + ')';
+}
+function openLightbox(i) { lbIndex = i; showLightbox(); document.getElementById('lightbox').classList.add('open'); }
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+function stepLightbox(d) { lbIndex = (lbIndex + d + visible.length) % visible.length; showLightbox(); }
+
+document.getElementById('lb-close').addEventListener('click', closeLightbox);
+document.getElementById('lb-prev').addEventListener('click', () => stepLightbox(-1));
+document.getElementById('lb-next').addEventListener('click', () => stepLightbox(1));
+document.getElementById('lightbox').addEventListener('click', e => { if (e.target.id === 'lightbox') closeLightbox(); });
+document.addEventListener('keydown', e => {
+    if (!document.getElementById('lightbox').classList.contains('open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') stepLightbox(-1);
+    if (e.key === 'ArrowRight') stepLightbox(1);
+});
+
+Promise.all([
+    fetch('/hr/data/strip.json?t=' + Date.now()).then(r => r.json()),
+    fetch('/hr/data/strip_folders.json?t=' + Date.now()).then(r => r.json())
+]).then(([s, f]) => {
+    episodes = (s.episodes || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    folders = f.folders || [];
+        if (folders.length) switchFolder(folders[0].label);
+    else document.getElementById('photo-content').innerHTML = '<p>no episodes yet.</p>';
+}).catch(err => {
+    console.error('Bicpop strip error:', err);
+    document.getElementById('photo-content').innerHTML = '<p>error loading episodes.</p>';
+});
+</script>
 <script src="/script.js"></script>
 
 </body>
