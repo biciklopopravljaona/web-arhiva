@@ -182,6 +182,9 @@
         #tour-map { width: 100%; height: 100%; }
         .map-box { height: 400px; z-index: 0; }
         .gps-overlay { z-index: 1000; }
+        .elev-box { border: var(--border); background: #111; margin: -15px 0 30px; padding: 10px; }
+                #elev-svg { width: 100%; height: 120px; display: block; cursor: crosshair; touch-action: pan-y; }
+        .elev-readout { font-size: 0.7rem; color: var(--accent); margin-top: 6px; }
         
     </style>
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -232,6 +235,7 @@ function parseGpx(text) {
     let pts = Array.from(xml.getElementsByTagName('trkpt'));
     if (pts.length === 0) pts = Array.from(xml.getElementsByTagName('rtept'));
     const coords = [];
+    const profile = [];
     let dist = 0, gain = 0, lastEle = null;
     pts.forEach(pt => {
         const lat = parseFloat(pt.getAttribute('lat'));
@@ -241,6 +245,7 @@ function parseGpx(text) {
         coords.push([lat, lon]);
         const eleNode = pt.getElementsByTagName('ele')[0];
         const ele = eleNode ? parseFloat(eleNode.textContent) : NaN;
+        profile.push({ d: dist, ele: isNaN(ele) ? null : ele, ll: [lat, lon] });
         if (!isNaN(ele)) {
             if (lastEle === null) lastEle = ele;
             else if (Math.abs(ele - lastEle) >= 3) {
@@ -249,8 +254,9 @@ function parseGpx(text) {
             }
         }
     });
-    return { coords, dist, gain };
+    return { coords, dist, gain, profile };
 }
+
 
 function renderList() {
     const list = document.getElementById('route-items');
@@ -269,7 +275,7 @@ async function loadMap(url) {
     try {
         const res = await fetch(url);
         if (!res.ok) throw new Error('gpx not found');
-        const { coords, dist, gain } = parseGpx(await res.text());
+        const { coords, dist, gain, profile } = parseGpx(await res.text());
         if (coords.length < 2) throw new Error('no track points');
         map = L.map('tour-map');
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -280,10 +286,50 @@ async function loadMap(url) {
         map.fitBounds(line.getBounds(), { padding: [20, 20] });
         info.textContent = 'dist: ' + dist.toFixed(1) + 'km' +
             (gain > 0 ? ' // elev: +' + Math.round(gain) + 'm' : '');
-    } catch (err) {
+        drawElevation(profile);
+        } catch (err) {
         console.error('Bicpop map error:', err);
         info.textContent = 'map unavailable';
     }
+}
+function drawElevation(profile) {
+    const pts = profile.filter(p => p.ele !== null);
+    if (pts.length < 2) return;
+    const box = document.getElementById('elev-box');
+    const svg = document.getElementById('elev-svg');
+    const readout = document.getElementById('elev-readout');
+    box.style.display = 'block';
+
+    const W = 800, H = 120, pad = 6;
+    const maxD = pts[pts.length - 1].d || 1;
+    const eles = pts.map(p => p.ele);
+    const minE = Math.min(...eles), maxE = Math.max(...eles);
+    const rangeE = (maxE - minE) || 1;
+    const x = d => (d / maxD) * W;
+    const y = e => H - pad - ((e - minE) / rangeE) * (H - pad * 2);
+
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + x(p.d).toFixed(1) + ' ' + y(p.ele).toFixed(1)).join(' ');
+    svg.innerHTML =
+        `<path d="${line} L${W} ${H} L0 ${H} Z" fill="rgba(0,255,65,0.12)"/>` +
+        `<path d="${line}" fill="none" stroke="#00ff41" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+
+    const summary = 'min ' + Math.round(minE) + 'm // max ' + Math.round(maxE) + 'm';
+    readout.textContent = summary;
+
+    const marker = L.circleMarker(pts[0].ll, { radius: 6, color: '#00ff41', fillColor: '#000', fillOpacity: 1 });
+    svg.onpointermove = e => {
+        const rect = svg.getBoundingClientRect();
+        const d = ((e.clientX - rect.left) / rect.width) * maxD;
+        let best = pts[0];
+        for (const p of pts) { if (Math.abs(p.d - d) < Math.abs(best.d - d)) best = p; }
+        marker.setLatLng(best.ll);
+        if (!map.hasLayer(marker)) marker.addTo(map);
+        readout.textContent = best.d.toFixed(1) + 'km // ' + Math.round(best.ele) + 'm';
+    };
+    svg.onpointerleave = () => {
+        map.removeLayer(marker);
+        readout.textContent = summary;
+    };
 }
 
 function showTour(i) {
@@ -293,7 +339,8 @@ function showTour(i) {
     const photos = (t.photos || []).map(p => typeof p === 'string' ? p : p && p.image).filter(Boolean);
     document.getElementById('tour-content').innerHTML = `
         ${t.gpx ? `<div class="map-box"><div class="gps-overlay" id="gps-info">loading route...</div><div id="tour-map"></div></div>` : ''}
-        <div class="tour-report">
+                ${t.gpx ? `<div class="elev-box" id="elev-box" style="display:none"><svg id="elev-svg" viewBox="0 0 800 120" preserveAspectRatio="none"></svg><div class="elev-readout" id="elev-readout"></div></div>` : ''}
+                <div class="tour-report">
             <h2>${escapeHtml(t.title || '')}</h2>
             ${(t.text || '').split(/\n+/).filter(Boolean).map(p => `<p>${escapeHtml(p)}</p>`).join('')}
         </div>
