@@ -2,15 +2,19 @@
 .site-logo {
   height: 64px; width: auto; display: block;
   margin: 0 !important; border: none !important; filter: none !important;
-  transform: rotate(-3deg);
-  box-shadow: 4px 4px 0 var(--accent);
-  transition: transform .2s, box-shadow .2s;
+  box-shadow: none !important; transform: none !important;
 }
-.brand:hover .site-logo { transform: rotate(0deg) translate(-2px, -2px); box-shadow: 7px 7px 0 var(--accent); }
+.tagline {
+    flex: 1; text-align: center;
+    color: var(--accent); font-size: 18px; letter-spacing: 4px;
+    padding: 0 20px;
+}
 
 @media (max-width: 768px) {
-  .site-logo { height: 44px; box-shadow: 3px 3px 0 var(--accent); }
+    .site-logo { height: 44px; }
+    .tagline { display: none; }
 }
+
 .hamburger {
     display: none;
     cursor: pointer;
