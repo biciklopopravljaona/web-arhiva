@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap');
 .brand { display: inline-block; text-decoration: none; }
 .site-logo {
   height: 64px; width: auto; display: block;
@@ -74,4 +75,13 @@ nav#main-nav .btn.active,
 nav#main-nav .lang-current:active {
   border-color: #0a0a0a #5a5a5a #5a5a5a #0a0a0a !important;
   background: #222 !important;
+}
+h1, h2, h3, .tagline,
+nav#main-nav .btn,
+nav#main-nav .lang-current,
+nav#main-nav .lang-dropdown a {
+  font-family: 'Pixelify Sans', 'M PLUS 1m', monospace !important;
+  font-weight: 700;
+  letter-spacing: 1px;
+  font-size: 15px;
 }
