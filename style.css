@@ -76,8 +76,18 @@ nav#main-nav .lang-current:active {
   border-color: #0a0a0a #5a5a5a #5a5a5a #0a0a0a !important;
   background: #222 !important;
 }
-h1, h2, h3, .tagline,
-  font-size: 24px
+/* titles */
+h1, h2, h3, .tagline {
+  font-family: 'Pixelify Sans', 'M PLUS 1m', monospace !important;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+h1 { font-size: 2.4rem; }
+h2 { font-size: 2rem; }
+h3 { font-size: 1.5rem; }
+.tagline { font-size: 24px; }
+
+/* buttons */
 nav#main-nav .btn,
 nav#main-nav .lang-current,
 nav#main-nav .lang-dropdown a {
