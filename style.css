@@ -48,3 +48,30 @@
     #strip-link    { order: 5; }
     #tour-link     { order: 6; }
 }
+nav#main-nav .btn,
+nav#main-nav .lang-current,
+nav#main-nav .lang-dropdown a {
+  background: #2a2a2a !important;
+  color: var(--accent) !important;
+  border: 3px solid !important;
+  border-color: #5a5a5a #0a0a0a #0a0a0a #5a5a5a !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-family: 'M PLUS 1m', monospace !important;
+  text-decoration: none;
+}
+
+/* hover */
+nav#main-nav .btn:hover,
+nav#main-nav .lang-current:hover,
+nav#main-nav .lang-dropdown a:hover {
+  background: #353535 !important;
+}
+
+/* pressed + current page */
+nav#main-nav .btn:active,
+nav#main-nav .btn.active,
+nav#main-nav .lang-current:active {
+  border-color: #0a0a0a #5a5a5a #5a5a5a #0a0a0a !important;
+  background: #222 !important;
+}
