@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Courier+Prime&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400&display=swap');
 .brand { display: inline-block; text-decoration: none; }
 .site-logo {
@@ -124,4 +125,12 @@ h3::first-letter {
 }
 .gallery-grid img:hover {
   outline-color: var(--accent);
+}
+
+body, p, div, span, a, li, address, input, textarea, select, button,
+nav#main-nav .btn,
+nav#main-nav .lang-current,
+nav#main-nav .lang-dropdown a,
+.hamburger {
+  font-family: 'Courier New', Courier, monospace !important;
 }
